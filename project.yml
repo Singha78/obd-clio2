@@ -1,0 +1,67 @@
+name: OBDClio
+options:
+  bundleIdPrefix: com.obdclio2
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_STRICT_CONCURRENCY: minimal
+targets:
+  OBDClio:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: OBDClio
+    info:
+      path: OBDClio/Info.plist
+      properties:
+        CFBundleDisplayName: OBD Clio
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIApplicationSupportsIndirectInputEvents: true
+        UIRequiresFullScreen: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIUserInterfaceStyle: Dark
+        UIBackgroundModes:
+          - bluetooth-central
+          - location
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        ITSAppUsesNonExemptEncryption: false
+        NSBluetoothAlwaysUsageDescription: "Le Bluetooth sert à communiquer avec votre adaptateur OBD ELM327 (Bluetooth LE)."
+        NSBluetoothPeripheralUsageDescription: "Le Bluetooth sert à communiquer avec votre adaptateur OBD ELM327 (Bluetooth LE)."
+        NSLocalNetworkUsageDescription: "L'accès au réseau local sert à joindre votre adaptateur OBD WiFi (ELM327)."
+        NSLocationWhenInUseUsageDescription: "La position GPS est enregistrée avec vos trajets et permet de continuer l'enregistrement écran verrouillé."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "La position GPS est enregistrée avec vos trajets et permet de continuer l'enregistrement écran verrouillé."
+    settings:
+      base:
+        PRODUCT_NAME: OBDClio
+        PRODUCT_BUNDLE_IDENTIFIER: com.obdclio2.diagnostic
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        GENERATE_INFOPLIST_FILE: "NO"
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+        ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+schemes:
+  OBDClio:
+    build:
+      targets:
+        OBDClio: all
+    run:
+      config: Debug
+    archive:
+      config: Release

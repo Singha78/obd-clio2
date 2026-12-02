@@ -1,0 +1,14 @@
+# Fichiers générés par XcodeGen / xcodebuild
+*.xcodeproj/
+OBDClio/Info.plist
+build/
+DerivedData/
+Payload/
+*.ipa
+coretests
+build.log
+
+# Divers
+.DS_Store
+__pycache__/
+*.pyc

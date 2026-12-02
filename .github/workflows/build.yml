@@ -1,0 +1,79 @@
+name: Compiler l'IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versions des outils
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+
+      - name: Tests du cœur OBD (protocole, décodage, simulateur Clio 2)
+        run: |
+          swiftc -parse-as-library -target "$(uname -m)-apple-macos13.0" \
+            OBDClio/Core/*.swift Tests/CoreTests.swift -o coretests
+          ./coretests
+
+      - name: Installer XcodeGen
+        run: brew install xcodegen
+
+      - name: Générer le projet Xcode
+        run: xcodegen generate
+
+      - name: Compiler l'application (sans signature)
+        run: |
+          STATUS=0
+          xcodebuild -project OBDClio.xcodeproj -scheme OBDClio -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build > build.log 2>&1 || STATUS=$?
+          echo "---- erreurs ----"
+          grep -E "error:" build.log | sort -u | head -150 || true
+          echo "---- fin du journal ----"
+          tail -25 build.log
+          exit $STATUS
+
+      - name: Créer l'IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/OBDClio.app Payload/
+          zip -qry OBDClio.ipa Payload
+          ls -la OBDClio.ipa
+
+      - name: Envoyer l'IPA (artefact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: OBDClio-ipa
+          path: OBDClio.ipa
+          if-no-files-found: error
+
+      - name: Publier la version « latest »
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest OBDClio.ipa \
+            --title "OBD Clio – dernière version" \
+            --notes "IPA non signée à installer avec Sideloadly (commit ${GITHUB_SHA::7})."
+
+      - name: Journal de compilation (en cas d'échec)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
